@@ -980,7 +980,7 @@
   <div class="toolbar-left">
     <span>Check VL</span>
     <span class="title-full">— Minera Antucoya</span>
-    <span class="badge">v5</span>
+    <span class="badge">v6</span>
   </div>
   <div class="toolbar-actions">
     <button type="button" class="btn btn-help" id="btnHelp" title="Ayuda">?</button>
@@ -1602,7 +1602,8 @@
           clonedPage.style.border = 'none';
           clonedPage.style.boxShadow = 'none';
         }
-        // Inyectar CSS de seguridad para anular por completo cualquier pseudo-elemento móvil
+
+        // 1. Anular cualquier pseudo-elemento móvil
         const fixStyle = doc.createElement('style');
         fixStyle.textContent = `
           #checkPage .area-chk::before,
@@ -1613,19 +1614,68 @@
             display: none !important;
           }
           #checkPage .area-lbl { display: flex !important; }
-          #checkPage .hdr-right-row input {
-            color: #ffffff !important;
-            -webkit-text-fill-color: #ffffff !important;
-          }
-          #checkPage input::placeholder {
-            color: transparent !important;
-          }
         `;
         doc.head.appendChild(fixStyle);
-        // Quitar placeholders en el clon para que no salgan impresos en el PNG
-        doc.querySelectorAll('#checkPage input').forEach(inp => {
-          inp.removeAttribute('placeholder');
+
+        // 2. Convertir TODOS los <input> en <div> estáticos
+        //    (arregla el recuadro blanco arriba a la derecha y los textos bajados/cortados)
+        const origInputs = Array.from(page.querySelectorAll('input'));
+        const clonedInputs = Array.from(doc.querySelectorAll('#checkPage input'));
+        clonedInputs.forEach((inp, i) => {
+          const val = origInputs[i] ? origInputs[i].value : inp.value;
+          const cs = doc.defaultView.getComputedStyle(inp);
+          const div = doc.createElement('div');
+          div.textContent = val || '';
+          const isHdr = inp.closest('.hdr-right-row') !== null;
+          div.style.cssText = `
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: ${isHdr ? 'center' : 'flex-start'};
+            padding: ${isHdr ? '0 2px' : '0 3px'};
+            font-family: ${cs.fontFamily};
+            font-size: ${isHdr ? '7px' : cs.fontSize};
+            font-weight: ${isHdr ? '700' : cs.fontWeight};
+            color: ${isHdr ? '#ffffff' : '#000000'};
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+          `;
+          inp.parentNode.replaceChild(div, inp);
         });
+
+        // 3. Reemplazar writing-mode vertical-rl por rotate(-90deg)
+        //    (arregla los textos verticales aplastados en las barras azules)
+        doc.querySelectorAll('#checkPage td.v-cat').forEach((td) => {
+          const span = td.querySelector('.v-text');
+          if (!span) return;
+          const text = span.textContent;
+          const rectH = td.getBoundingClientRect().height || 60;
+          const wrap = doc.createElement('div');
+          wrap.style.cssText = `
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: ${rectH}px;
+            position: relative;
+          `;
+          const rot = doc.createElement('div');
+          rot.textContent = text;
+          rot.style.cssText = `
+            transform: rotate(-90deg);
+            white-space: nowrap;
+            font-size: 6.5px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.2px;
+          `;
+          wrap.appendChild(rot);
+          td.innerHTML = '';
+          td.appendChild(wrap);
+        });
+
         doc.querySelectorAll('.no-print, .sig-hint').forEach(el => el.style.display = 'none');
       }
     });
