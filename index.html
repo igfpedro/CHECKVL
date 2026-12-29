@@ -955,7 +955,7 @@
   /* ===== Impresión exacta 1 hoja US Letter ===== */
   @page {
     size: letter portrait;
-    margin: 5mm;
+    margin: 4mm;
   }
   @media print {
     body { background: #fff !important; }
@@ -963,12 +963,14 @@
     .toolbar, .modal-backdrop, .toast, .no-print { display: none !important; }
     .page-wrap { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
     #checkPage {
-      width: 204mm !important;
+      width: 100% !important;
+      max-width: 200mm !important;
       box-shadow: none !important;
       border: none !important;
       padding: 0 !important;
-      margin: 0 !important;
+      margin: 0 auto !important;
     }
+    input::placeholder { color: transparent !important; }
     .sig-hint { display: none !important; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   }
@@ -980,7 +982,7 @@
   <div class="toolbar-left">
     <span>Check VL</span>
     <span class="title-full">— Minera Antucoya</span>
-    <span class="badge">v7</span>
+    <span class="badge">v8</span>
   </div>
   <div class="toolbar-actions">
     <button type="button" class="btn btn-help" id="btnHelp" title="Ayuda">?</button>
@@ -1589,7 +1591,6 @@
     try {
     return await html2canvas(page, {
       scale: 2.2,
-      width: 790,
       windowWidth: 1200,
       backgroundColor: '#ffffff',
       useCORS: true,
@@ -1598,9 +1599,10 @@
         const clonedPage = doc.getElementById('checkPage');
         if (clonedPage) {
           clonedPage.classList.add('pc-export');
-          clonedPage.style.width = '204mm';
+          clonedPage.style.width = '198mm';
           clonedPage.style.maxWidth = 'none';
           clonedPage.style.padding = '3.5mm 4mm 4mm';
+          clonedPage.style.margin = '0 auto';
           clonedPage.style.border = 'none';
           clonedPage.style.boxShadow = 'none';
         }
