@@ -242,6 +242,21 @@
   .hdr-right-row:first-child {
     border-bottom: 1px solid #fff;
   }
+  .hdr-right-row input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 7px;
+    font-weight: 700;
+    text-align: center;
+    width: 100%;
+    padding: 0 2px;
+  }
+  .hdr-right-row input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+  }
 
   /* Fila de ÁREA DE TRÁNSITO + APROBADO + RECHAZADO */
   .sub-top-row {
@@ -661,7 +676,7 @@
   <div class="toolbar-left">
     <span>Check VL</span>
     <span class="title-full">— Minera Antucoya</span>
-    <span class="badge">v2</span>
+    <span class="badge">v3</span>
   </div>
   <div class="toolbar-actions">
     <button type="button" class="btn btn-help" id="btnHelp" title="Ayuda">?</button>
@@ -693,8 +708,8 @@
         <div class="hdr-navy-sub">ACREDITACIÓN DE VEHÍCULOS MENORES</div>
       </div>
       <div class="hdr-right-cell">
-        <div class="hdr-right-row">Rev.: 04</div>
-        <div class="hdr-right-row">Fecha: Junio 2025</div>
+        <div class="hdr-right-row"><input type="text" id="f_rev" value="Rev.: 04" aria-label="Revisión"></div>
+        <div class="hdr-right-row"><input type="text" id="f_rev_fecha" value="Fecha: Junio 2025" aria-label="Fecha de revisión"></div>
       </div>
     </div>
 
@@ -1069,7 +1084,13 @@
       if (el) el.textContent = state.result === r ? 'X' : '';
     });
     document.querySelectorAll('#checkPage input[id^="f_"], #checkPage input[id^="r_"]').forEach(inp => {
-      inp.value = state.fields[inp.id] || '';
+      if (inp.id === 'f_rev') {
+        inp.value = state.fields[inp.id] !== undefined ? state.fields[inp.id] : 'Rev.: 04';
+      } else if (inp.id === 'f_rev_fecha') {
+        inp.value = state.fields[inp.id] !== undefined ? state.fields[inp.id] : 'Fecha: Junio 2025';
+      } else {
+        inp.value = state.fields[inp.id] || '';
+      }
     });
     allItemKeys.forEach(({ key }) => {
       const val = state.checks[key] || '';
