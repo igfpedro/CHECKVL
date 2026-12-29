@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#111827">
+<title>Check VL — Minera Antucoya</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --bar-bg: #111827;
+    --bar-fg: #f9fafb;
+    --navy: #203764;
+    --gray-hdr: #a6a6a6;
+    --paper: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    font-family: Calibri, Arial, Helvetica, sans-serif;
+    color: #000000;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ===== Barra superior (mismo estilo que Acta Gama Mobility) ===== */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bar-bg);
+    color: var(--bar-fg);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+  }
+  .toolbar-left .badge {
+    font-size: 10px;
+    font-weight: 600;
+    background: #334155;
+    color: #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid #475569;
+    background: #1f2937;
+    color: #f9fafb;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #374151; }
+  .btn-primary {
+    background: #f9fafb;
+    color: #111827;
+    border-color: #f9fafb;
+  }
+  .btn-primary:hover { background: #e5e7eb; }
+  .btn-danger {
+    background: #7f1d1d;
+    border-color: #991b1b;
+    color: #fef2f2;
+  }
+  .btn-danger:hover { background: #991b1b; }
+  .btn-help {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .more-wrap { position: relative; display: inline-flex; }
+  .more-btn { display: none; }
+  .more-menu { display: contents; }
+
+  @media screen and (max-width: 720px) {
+    .toolbar { padding: 7px 10px; }
+    .toolbar-left .title-full { display: none; }
+    .btn { padding: 6px 9px; font-size: 12px; }
+    .more-btn { display: inline-flex; }
+    .more-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: #1f2937;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px;
+      min-width: 195px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      flex-direction: column;
+      gap: 4px;
+      z-index: 200;
+    }
+    .more-menu.open { display: flex; }
+    .more-menu .btn {
+      width: 100%;
+      justify-content: flex-start;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+    }
+    .more-menu .btn:hover { background: #374151; }
+    .more-menu .btn-danger { color: #fca5a5; }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    z-index: 500;
+    display: none;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+
+  .page-wrap {
+    padding: 14px 10px 40px;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  /* ===== Hoja exacta US Letter (idéntica al PDF original) ===== */
+  #checkPage {
+    width: 204mm;
+    background: #ffffff;
+    color: #000000;
+    padding: 3.5mm 4mm 4mm;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.16);
+    border: 1px solid #cbd5e1;
+    position: relative;
+    font-size: 7.4px;
+    line-height: 1.15;
+    flex-shrink: 0;
+  }
+
+  /* Tabla principal del encabezado */
+  .hdr-top {
+    display: grid;
+    grid-template-columns: 20% 60% 20%;
+    border: 1.8px solid #000;
+  }
+  .hdr-logo-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 4px;
+    border-right: 1.8px solid #000;
+    background: #fff;
+  }
+  .hdr-logo-cell img {
+    max-width: 96%;
+    max-height: 11.5mm;
+    object-fit: contain;
+    display: block;
+  }
+  .hdr-center-cell {
+    display: flex;
+    flex-direction: column;
+    border-right: 1.8px solid #000;
+  }
+  .hdr-mine-title {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    padding: 2px 0;
+    border-bottom: 1px solid #000;
+  }
+  .hdr-navy-sub {
+    background: var(--navy);
+    color: #fff;
+    text-align: center;
+    font-size: 7px;
+    font-weight: 700;
+    padding: 2px 4px;
+    letter-spacing: 0.3px;
+  }
+  .hdr-right-cell {
+    display: flex;
+    flex-direction: column;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    font-size: 7px;
+  }
+  .hdr-right-row {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 4px;
+  }
+  .hdr-right-row:first-child {
+    border-bottom: 1px solid #fff;
+  }
+
+  /* Fila de ÁREA DE TRÁNSITO + APROBADO + RECHAZADO */
+  .sub-top-row {
+    display: grid;
+    grid-template-columns: 49.5% 6.5% 20% 4% 20%;
+    margin-top: 0;
+    align-items: stretch;
+  }
+  .box-area {
+    border: 1.8px solid #000;
+    border-top: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .box-area-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 7px;
+    padding: 1.5px 0;
+    border-bottom: 1px solid #000;
+    background: #fff;
+  }
+  .box-area-opts {
+    display: grid;
+    grid-template-columns: 1fr 22px 1fr 22px 1fr 22px;
+    flex: 1;
+    min-height: 18px;
+  }
+  .area-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 6.8px;
+    border-right: 1px solid #000;
+  }
+  .area-chk {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #000;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 11px;
+    user-select: none;
+  }
+  .area-chk:last-child { border-right: none; }
+
+  .box-status {
+    border: 1.8px solid #000;
+    border-top: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .box-status-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 7px;
+    padding: 1.5px 0;
+    border-bottom: 1px solid #000;
+    background: #fff;
+  }
+  .box-status-chk {
+    flex: 1;
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 13px;
+    user-select: none;
+  }
+
+  /* Datos del vehículo (exactamente 6 izq y 7 der) */
+  .info-section {
+    display: grid;
+    grid-template-columns: 50% 50%;
+    margin-top: 5px;
+    align-items: end;
+  }
+  .info-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.6px solid #000;
+  }
+  .info-tbl td {
+    border: 1px solid #000;
+    padding: 0;
+    height: 14px;
+    font-size: 6.7px;
+    vertical-align: middle;
+  }
+  .info-tbl td.lbl {
+    width: 40%;
+    padding: 0 3px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .info-tbl td input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0 3px;
+    font-family: inherit;
+    font-size: 7.1px;
+    color: #000;
+  }
+
+  /* Mini barra de utilidad (no se imprime) */
+  .helper-strip {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 3px;
+  }
+  .btn-all-b {
+    border: 1px solid #203764;
+    background: #fff;
+    color: #203764;
+    font-size: 6.8px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .btn-all-b:hover { background: #e2e8f0; }
+
+  /* ===== Cuerpo principal de 2 columnas con bloques independientes ===== */
+  .chk-grid {
+    display: grid;
+    grid-template-columns: 49.5% 49.5%;
+    justify-content: space-between;
+    gap: 4px;
+    align-items: start;
+  }
+  .chk-col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* Cabecera gris de cada columna */
+  table.blk-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1.5px solid #000;
+  }
+  table.blk-tbl th {
+    background: var(--gray-hdr);
+    border: 1px solid #000;
+    font-size: 6.7px;
+    font-weight: 800;
+    text-align: center;
+    padding: 2px 1px;
+    color: #000;
+  }
+  table.blk-tbl td {
+    border: 0.9px solid #000;
+    font-size: 6.5px;
+    padding: 1.1px 2.5px;
+    height: 13.5px;
+    vertical-align: middle;
+    line-height: 1.08;
+  }
+  /* Columna lateral vertical azul marino */
+  td.v-cat {
+    background: var(--navy);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 6.5px;
+    text-align: center;
+    vertical-align: middle;
+    width: 14%;
+    padding: 2px 1px !important;
+    cursor: pointer;
+    position: relative;
+  }
+  td.v-cat .v-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+  td.c-req { width: 47%; }
+  td.c-bm { width: 5.5%; text-align: center; padding: 0 !important; cursor: pointer; font-weight: 900; font-size: 9px; user-select: none; }
+  td.c-na { width: 6.5%; text-align: center; padding: 0 !important; cursor: pointer; font-weight: 900; font-size: 9px; user-select: none; }
+  td.c-obs { width: 21.5%; padding: 0 !important; }
+  td.c-obs input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 6.3px;
+    font-family: inherit;
+    padding: 0 2px;
+    color: #000;
+  }
+
+  /* Bloque inferior de firmas y revisor */
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    border: 1.8px solid #000;
+    margin-top: 8px;
+  }
+  .ft-left {
+    border-right: 1.8px solid #000;
+    display: flex;
+    flex-direction: column;
+  }
+  .ft-gray-hdr {
+    background: var(--gray-hdr);
+    border-bottom: 1px solid #000;
+    font-weight: 800;
+    font-size: 6.8px;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .ft-gray-hdr.left-align {
+    text-align: left;
+  }
+  .ft-sig-area {
+    flex: 1;
+    min-height: 15mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    padding: 2px;
+  }
+  .ft-sig-area img {
+    max-width: 100%;
+    max-height: 14mm;
+    object-fit: contain;
+  }
+  .sig-hint {
+    font-size: 6.2px;
+    color: #64748b;
+    pointer-events: none;
+  }
+
+  .ft-right-tbl {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .ft-right-tbl td {
+    border: 0.9px solid #000;
+    font-size: 6.7px;
+    padding: 0;
+    height: 13.5px;
+    vertical-align: middle;
+  }
+  .ft-right-tbl td.rlbl {
+    width: 16%;
+    background: var(--gray-hdr);
+    font-weight: 800;
+    padding: 0 3px;
+  }
+  .ft-right-tbl td input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0 3px;
+    font-family: inherit;
+    font-size: 6.8px;
+    color: #000;
+  }
+
+  /* Móvil: vista íntegra con desplazamiento horizontal suave */
+  @media screen and (max-width: 820px) {
+    .page-wrap {
+      justify-content: flex-start;
+      padding: 10px 6px 32px;
+    }
+  }
+
+  /* Modales */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 400;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #ffffff;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-head {
+    background: #111827;
+    color: #fff;
+    padding: 11px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-body {
+    padding: 14px 15px;
+    font-size: 13px;
+    color: #1e293b;
+  }
+  .modal-foot {
+    padding: 10px 15px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-light {
+    background: #f1f5f9;
+    color: #111827;
+    border: 1px solid #cbd5e1;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-dark {
+    background: #111827;
+    color: #ffffff;
+    border: 1px solid #111827;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sig-canvas {
+    width: 100%;
+    height: 210px;
+    border: 1.5px solid #334155;
+    border-radius: 6px;
+    background: #fff;
+    touch-action: none;
+    display: block;
+  }
+  .hist-item {
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .hist-meta { font-size: 12px; line-height: 1.35; }
+  .hist-meta strong { display: block; font-size: 13px; }
+  .hist-actions { display: flex; gap: 5px; }
+  .search-input, .share-textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    margin-bottom: 10px;
+  }
+
+  /* ===== Impresión exacta 1 hoja US Letter ===== */
+  @page {
+    size: letter portrait;
+    margin: 5mm;
+  }
+  @media print {
+    body { background: #fff !important; }
+    .toolbar, .modal-backdrop, .toast, .no-print { display: none !important; }
+    .page-wrap { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+    #checkPage {
+      width: 204mm !important;
+      box-shadow: none !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .sig-hint { display: none !important; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <div class="toolbar-left">
+    <span>Check VL</span>
+    <span class="title-full">— Minera Antucoya</span>
+    <span class="badge">v2</span>
+  </div>
+  <div class="toolbar-actions">
+    <button type="button" class="btn btn-help" id="btnHelp" title="Ayuda">?</button>
+    <button type="button" class="btn btn-primary" id="btnSaveHist">Guardar</button>
+    <button type="button" class="btn" id="btnShare">Compartir</button>
+    <div class="more-wrap">
+      <button type="button" class="btn more-btn" id="btnMore">Más ▾</button>
+      <div class="more-menu" id="moreMenu">
+        <button type="button" class="btn" id="btnHistory">Mis checklists</button>
+        <button type="button" class="btn" id="btnTransfer">Pasar checklist</button>
+        <button type="button" class="btn" id="btnDownloadPng">Descargar PNG</button>
+        <button type="button" class="btn" id="btnPrint">Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger" id="btnClear">Limpiar todo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <div id="checkPage">
+
+    <!-- ENCABEZADO IDÉNTICO AL PDF -->
+    <div class="hdr-top">
+      <div class="hdr-logo-cell">
+        <img src="data:image/png;base64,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" alt="Antucoya Antofagasta Minerals">
+      </div>
+      <div class="hdr-center-cell">
+        <div class="hdr-mine-title">MINERA ANTUCOYA</div>
+        <div class="hdr-navy-sub">ACREDITACIÓN DE VEHÍCULOS MENORES</div>
+      </div>
+      <div class="hdr-right-cell">
+        <div class="hdr-right-row">Rev.: 04</div>
+        <div class="hdr-right-row">Fecha: Junio 2025</div>
+      </div>
+    </div>
+
+    <!-- ÁREA DE TRÁNSITO / APROBADO / RECHAZADO -->
+    <div class="sub-top-row">
+      <div class="box-area">
+        <div class="box-area-title">ÁREA DE TRÁNSITO</div>
+        <div class="box-area-opts">
+          <div class="area-lbl">PLANTA</div>
+          <div class="area-chk" data-area="PLANTA" id="area_PLANTA"></div>
+          <div class="area-lbl">MINA</div>
+          <div class="area-chk" data-area="MINA" id="area_MINA"></div>
+          <div class="area-lbl">CAMPAMENTO</div>
+          <div class="area-chk" data-area="CAMPAMENTO" id="area_CAMPAMENTO"></div>
+        </div>
+      </div>
+      <div></div>
+      <div class="box-status">
+        <div class="box-status-title">APROBADO</div>
+        <div class="box-status-chk" data-res="APROBADO" id="res_APROBADO"></div>
+      </div>
+      <div></div>
+      <div class="box-status">
+        <div class="box-status-title">RECHAZADO</div>
+        <div class="box-status-chk" data-res="RECHAZADO" id="res_RECHAZADO"></div>
+      </div>
+    </div>
+
+    <!-- DATOS DEL VEHÍCULO (6 izq / 7 der) -->
+    <div class="info-section">
+      <table class="info-tbl">
+        <tr><td class="lbl">CONDUCIDO POR:</td><td><input type="text" id="f_conducido"></td></tr>
+        <tr><td class="lbl">EECC:</td><td><input type="text" id="f_eecc"></td></tr>
+        <tr><td class="lbl">TIPO DE VEHÍCULO O EQUIPO:</td><td><input type="text" id="f_tipo"></td></tr>
+        <tr><td class="lbl">Nº IDENT EQUIPO:</td><td><input type="text" id="f_ident"></td></tr>
+        <tr><td class="lbl">KILOMETRAJE ACTUAL:</td><td><input type="text" id="f_km_actual"></td></tr>
+      </table>
+      <table class="info-tbl" style="border-left:none;">
+        <tr><td class="lbl" style="width:45%;">FECHA:</td><td><input type="text" id="f_fecha"></td></tr>
+        <tr><td class="lbl">MARCA:</td><td><input type="text" id="f_marca"></td></tr>
+        <tr><td class="lbl">MODELO:</td><td><input type="text" id="f_modelo"></td></tr>
+        <tr><td class="lbl">AÑO:</td><td><input type="text" id="f_anio"></td></tr>
+        <tr><td class="lbl">COLOR (prohibido colores oscuros):</td><td><input type="text" id="f_color"></td></tr>
+        <tr><td class="lbl">KILOMETRAJE PROXIMO MANTTO:</td><td><input type="text" id="f_km_prox"></td></tr>
+        <tr><td class="lbl">PLACA PATENTE:</td><td><input type="text" id="f_patente"></td></tr>
+      </table>
+    </div>
+
+    <!-- Botón rápido Marcar todo B (no se imprime ni sale en PNG) -->
+    <div class="helper-strip no-print">
+      <span style="font-size:6.5px;color:#475569;">Tip: toca el encabezado azul vertical de cualquier bloque para marcar esa sección con B</span>
+      <button type="button" class="btn-all-b" id="btnMarkAllB">Marcar todo B</button>
+    </div>
+
+    <!-- CUERPO DE 2 COLUMNAS CON BLOQUES INDEPENDIENTES -->
+    <div class="chk-grid">
+      <div class="chk-col-stack" id="colLeft"></div>
+      <div class="chk-col-stack" id="colRight"></div>
+    </div>
+
+    <!-- PIE DE PÁGINA: FIRMAS Y REVISOR -->
+    <div class="footer-grid">
+      <div class="ft-left">
+        <div class="ft-gray-hdr">VEHÍCULO/EQUIPO PRESENTADO POR:</div>
+        <div class="ft-gray-hdr">CONDUCTOR/OPERADOR/CHOFER EECC</div>
+        <div class="ft-sig-area" id="sigBoxConductor">
+          <img id="sigImgConductor" alt="" style="display:none;">
+          <span class="sig-hint no-print" id="sigHintConductor">Tocar para firmar</span>
+        </div>
+      </div>
+      <div>
+        <div class="ft-gray-hdr left-align">ANTECEDENTES REVISOR (PROTECCIÓN INDUSTRIAL)</div>
+        <table class="ft-right-tbl">
+          <tr><td class="rlbl">NOMBRE:</td><td><input type="text" id="r_nombre"></td></tr>
+          <tr><td class="rlbl">RUT:</td><td><input type="text" id="r_rut"></td></tr>
+          <tr><td class="rlbl">CARGO:</td><td><input type="text" id="r_cargo"></td></tr>
+          <tr><td class="rlbl">FECHA:</td><td><input type="text" id="r_fecha"></td></tr>
+          <tr>
+            <td class="rlbl">TIMBRE:</td>
+            <td style="padding:1px;cursor:pointer;" id="sigBoxRevisor">
+              <div style="display:flex;align-items:center;justify-content:center;min-height:11px;">
+                <img id="sigImgRevisor" alt="" style="display:none;max-height:12mm;max-width:100%;object-fit:contain;">
+                <span class="sig-hint no-print" id="sigHintRevisor">Tocar para firmar / timbre</span>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal Firma -->
+<div class="modal-backdrop" id="sigModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span id="sigModalTitle">Firma</span>
+      <button type="button" class="modal-close" data-close="sigModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <canvas id="sigCanvas" class="sig-canvas" width="440" height="210"></canvas>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-light" id="btnSigClear">Borrar trazo</button>
+      <button type="button" class="btn-light" data-close="sigModal">Cancelar</button>
+      <button type="button" class="btn-dark" id="btnSigSave">Guardar firma</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Mis checklists -->
+<div class="modal-backdrop" id="histModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>Mis checklists</span>
+      <button type="button" class="modal-close" data-close="histModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="search-input" id="histSearch" placeholder="Buscar por Patente, N° Equipo, EECC o Fecha...">
+      <div id="histList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pasar checklist -->
+<div class="modal-backdrop" id="transferModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>Pasar checklist</span>
+      <button type="button" class="modal-close" data-close="transferModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;font-size:12px;color:#475569;">Enlace compacto sin firmas para continuar el llenado en otro teléfono o computador.</p>
+      <textarea class="share-textarea" id="shareUrlBox" rows="3" readonly></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button type="button" class="btn-dark" id="btnCopyShare">Copiar enlace</button>
+        <button type="button" class="btn-light" id="btnSendWa">Enviar por WhatsApp</button>
+      </div>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;">
+      <strong style="display:block;margin-bottom:6px;font-size:12.5px;">¿Recibiste un checklist por WhatsApp?</strong>
+      <textarea class="share-textarea" id="importUrlBox" rows="3" placeholder="Pega aquí el enlace o el mensaje completo..."></textarea>
+      <button type="button" class="btn-dark" id="btnImportUrl">Cargar checklist</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ayuda -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>Ayuda rápida — Check VL</span>
+      <button type="button" class="modal-close" data-close="helpModal">&times;</button>
+    </div>
+    <div class="modal-body" style="line-height:1.45;">
+      <p style="margin-top:0;"><strong>Marcar opciones:</strong> Toca en <strong>B</strong>, <strong>M</strong> o <strong>N/A</strong> para marcar con una <strong>X</strong>. Usa <strong>Marcar todo B</strong> (o toca el título azul vertical de cada bloque) para agilizar la revisión.</p>
+      <p><strong>Mis checklists:</strong> Guarda localmente en este dispositivo cada revisión con el botón <strong>Guardar</strong>.</p>
+      <p><strong>Pasar checklist por WhatsApp:</strong> Copia el enlace desde <strong>Pasar checklist</strong>. Si recibes uno por WhatsApp en el celular, copia el mensaje, abre la app instalada y pégalo en <strong>Más ▾ → Pasar checklist → Cargar checklist</strong>.</p>
+      <p><strong>Imprimir / PNG:</strong> Tanto en computador como en celular genera la misma hoja íntegra en tamaño <strong>US Letter</strong>.</p>
+      <p style="margin-bottom:0;"><strong>Actualizar la app:</strong> Ciérrala por completo y ábrela con internet (en PC: <code>Ctrl+Shift+R</code> / <code>Cmd+Shift+R</code>).</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const LEFT_BLOCKS = [
+    {
+      id: 'documentos', title: 'Documentos', showHead: true,
+      items: [
+        'Permiso Circulación',
+        'Certificado Revisión Técnica',
+        'Seguro Obligatorio',
+        'Emisión de Gases',
+        'Permiso Homologación',
+        'Certificado Barras Antivuelco Int',
+        'Certificado Barras Antivuelco Ext',
+        'Certificado EURO LATIN CAP',
+        'Plan de Mantenimiento Anual',
+        'Certificado Mantenimiento Preventivo no superior a 30 días',
+        'Certificado GPS',
+        'Certificado GPS SKYNAV',
+        'Pantallazo actualizado',
+        'Certificado Cuñas',
+        'Lámina Seguridad Inastillable'
+      ]
+    },
+    {
+      id: 'espejos', title: 'Espejos', showHead: false,
+      items: [
+        'Interior Cabina (Retrovisor)',
+        'Lateral Derecho (con patente grabada)',
+        'Lateral Izquierdo (con patente grabada)'
+      ]
+    },
+    {
+      id: 'luces', title: 'Luces', showHead: false,
+      items: [
+        'Altas',
+        'Bajas',
+        'Emergencia',
+        'Estacionamiento',
+        'Freno',
+        'Interior Cabina',
+        'Retoceso',
+        'Viraje'
+      ]
+    },
+    {
+      id: 'neumaticos', title: 'Neumáticos', showHead: false,
+      items: [
+        'Delantero Derecho',
+        'Delantero Izquierdo',
+        'Repuesto',
+        'Trasero Derecho',
+        'Trasero Izquierdo'
+      ]
+    },
+    {
+      id: 'tableros', title: 'Tableros', showHead: false,
+      items: [
+        'Cuenta Kilometraje',
+        'Marcado de Velocidad',
+        'Marcador Aceite',
+        'Marcador Combustible',
+        'Marcador Temperatura'
+      ]
+    }
+  ];
+
+  const RIGHT_BLOCKS = [
+    {
+      id: 'accesorios', title: 'ACCESORIOS Y SEGURIDAD', showHead: true,
+      items: [
+        'Aire Acondicionado',
+        'Alarma de retroceso',
+        'Barra Antivuelco Int/Ext',
+        'Camara de retroceso',
+        'Cinta Reflectante',
+        'Cinturón Seguridad Conductor',
+        'Cinturón Seguridad Pasajeros',
+        'Frenos',
+        'Limpia Parabrisas',
+        'Logo de empresa visible a 30 mts',
+        'Número Identificación Interno',
+        'Sistema de malla o defensa (carga)'
+      ]
+    },
+    {
+      id: 'kit', title: 'KIT SEGURIDAD', showHead: false,
+      items: [
+        'Airbags Frontales',
+        'Bocina',
+        'Botiquin',
+        'Chaleco Reflectante',
+        'Check point tuercas',
+        'Cortador de Cinturón',
+        'Extintor de incendio Polvo Seco',
+        'Gata Hidráulica',
+        'Juego Cuñas',
+        'Libro Bitácora (Novedades del vehículo)',
+        'Línea a tierra',
+        'Llave rueda',
+        'Pitbull traba ruedas',
+        'Sistema Corta Corriente',
+        'Triangulos'
+      ]
+    },
+    {
+      id: 'mina', title: 'ÁREA MINA', showHead: false,
+      items: [
+        'Baliza Color Azul',
+        'Foco Faenero',
+        'Número identificatorio sobre barra de protección (fondo negro y letras amarillas)',
+        'Pértiga Ciclón (5,10 mts)',
+        'Radio Base con manos libres',
+        'Sistema CAS',
+        'Tracción 4x4'
+      ]
+    },
+    {
+      id: 'vidrios', title: 'Vidrios', showHead: false,
+      items: [
+        'Parabrisas (con patente grabada)',
+        'Lado Izquierdo (con patente grabada)',
+        'Trasero (con patente grabada)',
+        'Lado Derecho (con patente grabada)'
+      ]
+    }
+  ];
+
+  const DRAFT_KEY = 'check_vl_antucoya_draft_v1';
+  const HIST_FALLBACK_KEY = 'check_vl_antucoya_hist_fallback_v1';
+  const DB_NAME = 'CheckVLAntucoyaDB';
+  const STORE_NAME = 'checklists';
+
+  let state = createEmptyState();
+  let allItemKeys = [];
+
+  function createEmptyState() {
+    return {
+      areas: {},
+      fields: {},
+      result: '',
+      checks: {},
+      obs: {},
+      sigs: { conductor: '', revisor: '' }
+    };
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function renderBlocks(containerId, blocks) {
+    const cont = document.getElementById(containerId);
+    cont.innerHTML = '';
+    blocks.forEach(blk => {
+      const tbl = document.createElement('table');
+      tbl.className = 'blk-tbl';
+      let html = '';
+      if (blk.showHead) {
+        html += `<thead><tr>
+          <th style="width:14%;">ITEM</th>
+          <th style="width:47%;">REQUERIMIENTO</th>
+          <th style="width:5.5%;">B</th>
+          <th style="width:5.5%;">M</th>
+          <th style="width:6.5%;">N/A</th>
+          <th style="width:21.5%;">OBS</th>
+        </tr></thead>`;
+      }
+      html += '<tbody>';
+      blk.items.forEach((label, idx) => {
+        const key = `${blk.id}_${idx}`;
+        allItemKeys.push({ key, sec: blk.id });
+        html += '<tr>';
+        if (idx === 0) {
+          html += `<td class="v-cat" rowspan="${blk.items.length}" data-sec-b="${blk.id}" title="Tocar para marcar todo B en ${blk.title}"><span class="v-text">${blk.title}</span></td>`;
+        }
+        html += `<td class="c-req">${label}</td>`;
+        html += `<td class="c-bm" data-key="${key}" data-val="B" id="chk_${key}_B"></td>`;
+        html += `<td class="c-bm" data-key="${key}" data-val="M" id="chk_${key}_M"></td>`;
+        html += `<td class="c-na" data-key="${key}" data-val="NA" id="chk_${key}_NA"></td>`;
+        html += `<td class="c-obs"><input type="text" data-obs="${key}" id="obs_${key}"></td>`;
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      tbl.innerHTML = html;
+      cont.appendChild(tbl);
+    });
+  }
+
+  function buildAll() {
+    allItemKeys = [];
+    renderBlocks('colLeft', LEFT_BLOCKS);
+    renderBlocks('colRight', RIGHT_BLOCKS);
+  }
+
+  function applyStateToUI() {
+    ['PLANTA', 'MINA', 'CAMPAMENTO'].forEach(a => {
+      const el = document.getElementById('area_' + a);
+      if (el) el.textContent = state.areas[a] ? 'X' : '';
+    });
+    ['APROBADO', 'RECHAZADO'].forEach(r => {
+      const el = document.getElementById('res_' + r);
+      if (el) el.textContent = state.result === r ? 'X' : '';
+    });
+    document.querySelectorAll('#checkPage input[id^="f_"], #checkPage input[id^="r_"]').forEach(inp => {
+      inp.value = state.fields[inp.id] || '';
+    });
+    allItemKeys.forEach(({ key }) => {
+      const val = state.checks[key] || '';
+      ['B', 'M', 'NA'].forEach(opt => {
+        const el = document.getElementById(`chk_${key}_${opt}`);
+        if (el) el.textContent = val === opt ? 'X' : '';
+      });
+      const obsEl = document.getElementById('obs_' + key);
+      if (obsEl) obsEl.value = state.obs[key] || '';
+    });
+    ['conductor', 'revisor'].forEach(who => {
+      const cap = who.charAt(0).toUpperCase() + who.slice(1);
+      const img = document.getElementById('sigImg' + cap);
+      const hint = document.getElementById('sigHint' + cap);
+      if (state.sigs[who]) {
+        img.src = state.sigs[who];
+        img.style.display = 'block';
+        hint.style.display = 'none';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        hint.style.display = 'inline';
+      }
+    });
+  }
+
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) state = Object.assign(createEmptyState(), JSON.parse(raw));
+    } catch (e) {}
+  }
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveToHistory() {
+    const patente = (state.fields.f_patente || '').trim().toUpperCase();
+    const ident = (state.fields.f_ident || '').trim();
+    const fecha = (state.fields.f_fecha || '').trim() || new Date().toLocaleDateString('es-CL');
+    const id = `${patente || ident || 'SIN-ID'}_${Date.now()}`;
+    const rec = {
+      id, patente: patente || 'S/P', ident,
+      eecc: (state.fields.f_eecc || '').trim(),
+      fecha, result: state.result || 'PENDIENTE',
+      savedAt: new Date().toISOString(),
+      data: JSON.parse(JSON.stringify(state))
+    };
+    try {
+      const db = await openDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(rec);
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) {
+      const arr = JSON.parse(localStorage.getItem(HIST_FALLBACK_KEY) || '[]');
+      arr.unshift(rec);
+      localStorage.setItem(HIST_FALLBACK_KEY, JSON.stringify(arr.slice(0, 60)));
+    }
+    showToast('Checklist guardado en Mis checklists');
+  }
+
+  async function getAllHistory() {
+    try {
+      const db = await openDB();
+      return await new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => res((req.result || []).sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || '')));
+        req.onerror = () => rej(req.error);
+      });
+    } catch (e) {
+      return JSON.parse(localStorage.getItem(HIST_FALLBACK_KEY) || '[]');
+    }
+  }
+
+  async function deleteHistoryItem(id) {
+    try {
+      const db = await openDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) {
+      const arr = JSON.parse(localStorage.getItem(HIST_FALLBACK_KEY) || '[]').filter(x => x.id !== id);
+      localStorage.setItem(HIST_FALLBACK_KEY, JSON.stringify(arr));
+    }
+  }
+
+  async function renderHistory(filter = '') {
+    const list = document.getElementById('histList');
+    const items = await getAllHistory();
+    const q = filter.trim().toLowerCase();
+    const filtered = q ? items.filter(i => (i.patente + ' ' + i.ident + ' ' + i.eecc + ' ' + i.fecha).toLowerCase().includes(q)) : items;
+    if (!filtered.length) {
+      list.innerHTML = '<p style="color:#64748b;font-size:12.5px;">No hay checklists guardados.</p>';
+      return;
+    }
+    list.innerHTML = '';
+    filtered.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      div.innerHTML = `<div class="hist-meta"><strong>${item.patente}${item.ident ? ' · ' + item.ident : ''}</strong><span>${item.eecc || 'Sin EECC'} · ${item.fecha} · ${item.result}</span></div>
+        <div class="hist-actions">
+          <button type="button" class="btn-dark" data-open-hist="${item.id}">Abrir</button>
+          <button type="button" class="btn-light" data-del-hist="${item.id}">Borrar</button>
+        </div>`;
+      list.appendChild(div);
+    });
+    list.querySelectorAll('[data-open-hist]').forEach(btn => {
+      btn.onclick = () => {
+        const found = items.find(x => x.id === btn.dataset.openHist);
+        if (found) { state = Object.assign(createEmptyState(), found.data); applyStateToUI(); saveDraft(); closeModal('histModal'); showToast('Checklist cargado'); }
+      };
+    });
+    list.querySelectorAll('[data-del-hist]').forEach(btn => {
+      btn.onclick = async () => {
+        if (!confirm('¿Eliminar este checklist del historial?')) return;
+        await deleteHistoryItem(btn.dataset.delHist);
+        renderHistory(document.getElementById('histSearch').value);
+      };
+    });
+  }
+
+  function buildCompactShareUrl() {
+    const p = {};
+    const a = Object.keys(state.areas).filter(k => state.areas[k]);
+    if (a.length) p.a = a;
+    const f = {}; Object.keys(state.fields).forEach(k => { if (state.fields[k]) f[k] = state.fields[k]; });
+    if (Object.keys(f).length) p.f = f;
+    if (state.result) p.r = state.result;
+    const c = {}; Object.keys(state.checks).forEach(k => { if (state.checks[k]) c[k] = state.checks[k]; });
+    if (Object.keys(c).length) p.c = c;
+    const o = {}; Object.keys(state.obs).forEach(k => { if (state.obs[k]) o[k] = state.obs[k]; });
+    if (Object.keys(o).length) p.o = o;
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return `${window.location.href.split('#')[0]}#d=${b64}`;
+  }
+
+  function loadFromHashText(text) {
+    const m = (text || '').match(/#d=([A-Za-z0-9\-_]+)/);
+    if (!m) return false;
+    try {
+      let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const p = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      const next = createEmptyState();
+      (p.a || []).forEach(k => next.areas[k] = true);
+      if (p.f) next.fields = p.f;
+      if (p.r) next.result = p.r;
+      if (p.c) next.checks = p.c;
+      if (p.o) next.obs = p.o;
+      state = next; applyStateToUI(); saveDraft(); saveToHistory();
+      showToast('Checklist cargado desde enlace');
+      return true;
+    } catch (e) {
+      showToast('El enlace parece incompleto o dañado');
+      return false;
+    }
+  }
+
+  async function captureCanvas() {
+    if (!window.html2canvas) throw new Error('html2canvas no está cargado. Revisa tu conexión.');
+    const page = document.getElementById('checkPage');
+    return await html2canvas(page, {
+      scale: 2.2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      onclone: (doc) => {
+        doc.querySelectorAll('.no-print, .sig-hint').forEach(el => el.style.display = 'none');
+      }
+    });
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  let activeSigTarget = null, drawing = false;
+  const sigCanvas = document.getElementById('sigCanvas');
+  const sigCtx = sigCanvas.getContext('2d');
+  sigCtx.lineWidth = 2.4; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#111827';
+  function getPos(e) {
+    const r = sigCanvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * (sigCanvas.width / r.width), y: (t.clientY - r.top) * (sigCanvas.height / r.height) };
+  }
+  sigCanvas.addEventListener('pointerdown', (e) => { drawing = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); });
+  sigCanvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); });
+  window.addEventListener('pointerup', () => { drawing = false; });
+
+  function openSigModal(who) {
+    activeSigTarget = who;
+    document.getElementById('sigModalTitle').textContent = who === 'conductor' ? 'Firma Conductor / Operador' : 'Firma / Timbre Revisor';
+    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    if (state.sigs[who]) {
+      const img = new Image(); img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height); img.src = state.sigs[who];
+    }
+    openModal('sigModal');
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('[data-close]').forEach(btn => btn.onclick = () => closeModal(btn.dataset.close));
+    document.querySelectorAll('.area-chk').forEach(el => {
+      el.onclick = () => { const a = el.dataset.area; state.areas[a] = !state.areas[a]; applyStateToUI(); saveDraft(); };
+    });
+    document.querySelectorAll('.box-status-chk').forEach(el => {
+      el.onclick = () => { const r = el.dataset.res; state.result = state.result === r ? '' : r; applyStateToUI(); saveDraft(); };
+    });
+    document.getElementById('btnMarkAllB').onclick = () => {
+      allItemKeys.forEach(({ key }) => state.checks[key] = 'B');
+      applyStateToUI(); saveDraft(); showToast('Todo marcado como B');
+    };
+    document.getElementById('checkPage').addEventListener('click', (e) => {
+      const cell = e.target.closest('td[data-key]');
+      if (cell) {
+        const k = cell.dataset.key, v = cell.dataset.val;
+        state.checks[k] = state.checks[k] === v ? '' : v;
+        applyStateToUI(); saveDraft(); return;
+      }
+      const sec = e.target.closest('td[data-sec-b]');
+      if (sec) {
+        const sid = sec.dataset.secB;
+        allItemKeys.filter(x => x.sec === sid).forEach(({ key }) => state.checks[key] = 'B');
+        applyStateToUI(); saveDraft(); showToast('Bloque marcado con B');
+      }
+    });
+    document.getElementById('checkPage').addEventListener('input', (e) => {
+      if (e.target.matches('input[id^="f_"], input[id^="r_"]')) { state.fields[e.target.id] = e.target.value; saveDraft(); }
+      else if (e.target.dataset.obs) { state.obs[e.target.dataset.obs] = e.target.value; saveDraft(); }
+    });
+
+    document.getElementById('sigBoxConductor').onclick = () => openSigModal('conductor');
+    document.getElementById('sigBoxRevisor').onclick = () => openSigModal('revisor');
+    document.getElementById('btnSigClear').onclick = () => sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    document.getElementById('btnSigSave').onclick = () => {
+      if (!activeSigTarget) return;
+      state.sigs[activeSigTarget] = sigCanvas.toDataURL('image/png');
+      applyStateToUI(); saveDraft(); closeModal('sigModal');
+    };
+
+    const moreBtn = document.getElementById('btnMore'), moreMenu = document.getElementById('moreMenu');
+    moreBtn.onclick = (e) => { e.stopPropagation(); moreMenu.classList.toggle('open'); };
+    document.addEventListener('click', () => moreMenu.classList.remove('open'));
+    document.getElementById('btnHelp').onclick = () => openModal('helpModal');
+    document.getElementById('btnSaveHist').onclick = () => saveToHistory();
+    document.getElementById('btnHistory').onclick = () => { moreMenu.classList.remove('open'); renderHistory(''); openModal('histModal'); };
+    document.getElementById('histSearch').oninput = (e) => renderHistory(e.target.value);
+    document.getElementById('btnTransfer').onclick = () => {
+      moreMenu.classList.remove('open');
+      document.getElementById('shareUrlBox').value = buildCompactShareUrl();
+      openModal('transferModal');
+    };
+    document.getElementById('btnCopyShare').onclick = async () => {
+      const box = document.getElementById('shareUrlBox');
+      try { await navigator.clipboard.writeText(box.value); } catch (e) { box.select(); document.execCommand('copy'); }
+      showToast('Enlace copiado');
+    };
+    document.getElementById('btnSendWa').onclick = () => {
+      const url = document.getElementById('shareUrlBox').value;
+      window.open('https://wa.me/?text=' + encodeURIComponent(`Check VL (${state.fields.f_patente || 'Sin patente'}):
+${url}`), '_blank');
+    };
+    document.getElementById('btnImportUrl').onclick = () => {
+      if (loadFromHashText(document.getElementById('importUrlBox').value)) {
+        document.getElementById('importUrlBox').value = ''; closeModal('transferModal');
+      }
+    };
+    document.getElementById('btnDownloadPng').onclick = async () => {
+      moreMenu.classList.remove('open'); showToast('Generando imagen...');
+      try {
+        const c = await captureCanvas();
+        const a = document.createElement('a');
+        a.download = `Check_VL_${(state.fields.f_patente || 'check-vl').replace(/[^a-zA-Z0-9_-]/g, '')}.png`;
+        a.href = c.toDataURL('image/png'); a.click();
+      } catch (e) { showToast(e.message); }
+    };
+    document.getElementById('btnShare').onclick = async () => {
+      showToast('Preparando imagen...');
+      try {
+        const c = await captureCanvas();
+        const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+        const file = new File([blob], `Check_VL_${(state.fields.f_patente || 'check-vl').replace(/[^a-zA-Z0-9_-]/g, '')}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: 'Check VL', files: [file] });
+        else { const a = document.createElement('a'); a.download = file.name; a.href = c.toDataURL('image/png'); a.click(); showToast('PNG descargado'); }
+      } catch (e) { showToast('No se pudo compartir: ' + e.message); }
+    };
+    document.getElementById('btnPrint').onclick = () => { moreMenu.classList.remove('open'); window.print(); };
+    document.getElementById('btnClear').onclick = () => {
+      moreMenu.classList.remove('open');
+      if (!confirm('¿Limpiar todos los campos y firmas del checklist actual?')) return;
+      state = createEmptyState(); applyStateToUI(); saveDraft(); showToast('Checklist limpiado');
+    };
+    window.addEventListener('hashchange', () => { if (location.hash.startsWith('#d=')) loadFromHashText(location.hash); });
+  }
+
+  buildAll();
+  if (location.hash.startsWith('#d=')) loadFromHashText(location.hash);
+  else { loadDraft(); applyStateToUI(); }
+  bindEvents();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
