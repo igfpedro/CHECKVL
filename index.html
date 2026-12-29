@@ -543,7 +543,7 @@
       padding: 10px 8px 36px;
       overflow-x: hidden;
     }
-    #checkPage:not(.pc-export) {
+    body:not(.exporting) #checkPage {
       width: 100%;
       max-width: 540px;
       padding: 10px;
@@ -551,74 +551,74 @@
       font-size: 13px;
       line-height: 1.3;
     }
-    #checkPage:not(.pc-export) .hdr-top {
+    body:not(.exporting) #checkPage .hdr-top {
       grid-template-columns: 1fr;
       border-radius: 8px;
       overflow: hidden;
     }
-    #checkPage:not(.pc-export) .hdr-logo-cell {
+    body:not(.exporting) #checkPage .hdr-logo-cell {
       border-right: none;
       border-bottom: 1px solid #000;
       padding: 8px;
     }
-    #checkPage:not(.pc-export) .hdr-logo-cell img {
+    body:not(.exporting) #checkPage .hdr-logo-cell img {
       max-height: 36px;
     }
-    #checkPage:not(.pc-export) .hdr-center-cell {
+    body:not(.exporting) #checkPage .hdr-center-cell {
       border-right: none;
       border-bottom: 1px solid #000;
     }
-    #checkPage:not(.pc-export) .hdr-mine-title {
+    body:not(.exporting) #checkPage .hdr-mine-title {
       font-size: 18px;
       padding: 6px 4px;
     }
-    #checkPage:not(.pc-export) .hdr-navy-sub {
+    body:not(.exporting) #checkPage .hdr-navy-sub {
       font-size: 11px;
       padding: 5px 6px;
     }
-    #checkPage:not(.pc-export) .hdr-right-cell {
+    body:not(.exporting) #checkPage .hdr-right-cell {
       flex-direction: row;
       font-size: 12px;
     }
-    #checkPage:not(.pc-export) .hdr-right-row {
+    body:not(.exporting) #checkPage .hdr-right-row {
       padding: 6px 4px;
     }
-    #checkPage:not(.pc-export) .hdr-right-row:first-child {
+    body:not(.exporting) #checkPage .hdr-right-row:first-child {
       border-bottom: none;
       border-right: 1px solid #fff;
     }
-    #checkPage:not(.pc-export) .hdr-right-row input {
+    body:not(.exporting) #checkPage .hdr-right-row input {
       font-size: 12.5px;
       padding: 2px 4px;
     }
-    #checkPage:not(.pc-export) .sub-top-row {
+    body:not(.exporting) #checkPage .sub-top-row {
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 10px;
     }
-    #checkPage:not(.pc-export) .sub-top-row > div:empty {
+    body:not(.exporting) #checkPage .sub-top-row > div:empty {
       display: none;
     }
-    #checkPage:not(.pc-export) .box-area {
+    body:not(.exporting) #checkPage .box-area {
       grid-column: 1 / -1;
       border-top: 1.8px solid #000;
       border-radius: 6px;
       overflow: hidden;
     }
-    #checkPage:not(.pc-export) .box-area-title,
-    #checkPage:not(.pc-export) .box-status-title {
+    body:not(.exporting) #checkPage .box-area-title,
+    body:not(.exporting) #checkPage .box-status-title {
       font-size: 11px;
       padding: 5px;
       background: #f1f5f9;
     }
-    #checkPage:not(.pc-export) .box-area-opts {
+    body:not(.exporting) #checkPage .box-area-opts {
       grid-template-columns: repeat(3, 1fr);
       min-height: 44px;
     }
-    #checkPage:not(.pc-export) .area-lbl {
+    body:not(.exporting) #checkPage .area-lbl {
       display: none;
     }
-    #checkPage:not(.pc-export) .area-chk {
+    body:not(.exporting) #checkPage .area-chk {
       font-size: 13px;
       font-weight: 800;
       min-height: 44px;
@@ -626,101 +626,101 @@
       border-right: 1px solid #cbd5e1;
       position: relative;
     }
-    #checkPage:not(.pc-export) .area-chk::before {
+    body:not(.exporting) #checkPage .area-chk::before {
       content: attr(data-area);
       font-size: 11px;
       font-weight: 700;
       color: #334155;
     }
-    #checkPage:not(.pc-export) .area-chk:not(:empty) {
+    body:not(.exporting) #checkPage .area-chk:not(:empty) {
       background: #203764;
       color: #fff;
     }
-    #checkPage:not(.pc-export) .area-chk:not(:empty)::before {
+    body:not(.exporting) #checkPage .area-chk:not(:empty)::before {
       color: #fff;
     }
-    #checkPage:not(.pc-export) .box-status {
+    body:not(.exporting) #checkPage .box-status {
       border-top: 1.8px solid #000;
       border-radius: 6px;
       overflow: hidden;
     }
-    #checkPage:not(.pc-export) .box-status-chk {
+    body:not(.exporting) #checkPage .box-status-chk {
       min-height: 42px;
       font-size: 18px;
     }
-    #checkPage:not(.pc-export) .info-section {
+    body:not(.exporting) #checkPage .info-section {
       grid-template-columns: 1fr;
       gap: 0;
       margin-top: 10px;
     }
-    #checkPage:not(.pc-export) .info-tbl {
+    body:not(.exporting) #checkPage .info-tbl {
       border-left: 1.6px solid #000 !important;
     }
-    #checkPage:not(.pc-export) .info-tbl td {
+    body:not(.exporting) #checkPage .info-tbl td {
       display: block;
       width: 100% !important;
       height: auto;
       border-left: none;
       border-right: none;
     }
-    #checkPage:not(.pc-export) .info-tbl td.lbl {
+    body:not(.exporting) #checkPage .info-tbl td.lbl {
       background: #f1f5f9;
       font-size: 11px;
       padding: 5px 8px 3px;
       border-bottom: none;
     }
-    #checkPage:not(.pc-export) .info-tbl td input {
+    body:not(.exporting) #checkPage .info-tbl td input {
       font-size: 15px;
       padding: 9px 10px;
       height: auto;
       background: #fff;
     }
-    #checkPage:not(.pc-export) .helper-strip {
+    body:not(.exporting) #checkPage .helper-strip {
       flex-direction: column;
       align-items: stretch;
       gap: 6px;
       margin: 12px 0 8px;
     }
-    #checkPage:not(.pc-export) .helper-strip span {
+    body:not(.exporting) #checkPage .helper-strip span {
       font-size: 11.5px !important;
       text-align: center;
     }
-    #checkPage:not(.pc-export) .btn-all-b {
+    body:not(.exporting) #checkPage .btn-all-b {
       font-size: 13px;
       padding: 10px 12px;
       border-radius: 8px;
       background: #203764;
       color: #fff;
     }
-    #checkPage:not(.pc-export) .chk-grid {
+    body:not(.exporting) #checkPage .chk-grid {
       grid-template-columns: 1fr;
       gap: 10px;
     }
-    #checkPage:not(.pc-export) .chk-col-stack {
+    body:not(.exporting) #checkPage .chk-col-stack {
       gap: 10px;
     }
-    #checkPage:not(.pc-export) table.blk-tbl {
+    body:not(.exporting) #checkPage table.blk-tbl {
       display: block;
       border-radius: 8px;
       overflow: hidden;
       border: 1.5px solid #203764;
     }
-    #checkPage:not(.pc-export) table.blk-tbl thead {
+    body:not(.exporting) #checkPage table.blk-tbl thead {
       display: none;
     }
-    #checkPage:not(.pc-export) table.blk-tbl tbody {
+    body:not(.exporting) #checkPage table.blk-tbl tbody {
       display: block;
     }
-    #checkPage:not(.pc-export) table.blk-tbl tr {
+    body:not(.exporting) #checkPage table.blk-tbl tr {
       display: grid;
       grid-template-columns: 1fr 56px 56px 56px;
       border-bottom: 1px solid #cbd5e1;
       background: #fff;
     }
-    #checkPage:not(.pc-export) table.blk-tbl tr:last-child {
+    body:not(.exporting) #checkPage table.blk-tbl tr:last-child {
       border-bottom: none;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td {
+    body:not(.exporting) #checkPage table.blk-tbl td {
       display: flex;
       align-items: center;
       height: auto;
@@ -729,7 +729,7 @@
       line-height: 1.25;
       padding: 8px;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.v-cat {
+    body:not(.exporting) #checkPage table.blk-tbl td.v-cat {
       grid-column: 1 / -1;
       width: 100% !important;
       justify-content: space-between;
@@ -739,13 +739,13 @@
       font-size: 13px;
       text-align: left;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.v-cat .v-text {
+    body:not(.exporting) #checkPage table.blk-tbl td.v-cat .v-text {
       writing-mode: horizontal-tb;
       transform: none;
       font-size: 13px;
       letter-spacing: 0.3px;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.v-cat::after {
+    body:not(.exporting) #checkPage table.blk-tbl td.v-cat::after {
       content: 'Tocar: Todo B';
       font-size: 10.5px;
       font-weight: 600;
@@ -753,15 +753,15 @@
       padding: 3px 7px;
       border-radius: 4px;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-req {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-req {
       grid-column: 1 / -1;
       width: 100% !important;
       font-weight: 600;
       padding: 10px 10px 6px;
       color: #0f172a;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-bm,
-    #checkPage:not(.pc-export) table.blk-tbl td.c-na {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-bm,
+    body:not(.exporting) #checkPage table.blk-tbl td.c-na {
       width: 100% !important;
       justify-content: center;
       padding: 10px 4px !important;
@@ -773,74 +773,74 @@
       min-height: 44px;
       gap: 4px;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-bm::before,
-    #checkPage:not(.pc-export) table.blk-tbl td.c-na::before {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-bm::before,
+    body:not(.exporting) #checkPage table.blk-tbl td.c-na::before {
       content: attr(data-val);
       font-size: 11px;
       font-weight: 700;
       color: #475569;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td[data-val="NA"]::before {
+    body:not(.exporting) #checkPage table.blk-tbl td[data-val="NA"]::before {
       content: 'N/A';
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-bm:not(:empty),
-    #checkPage:not(.pc-export) table.blk-tbl td.c-na:not(:empty) {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-bm:not(:empty),
+    body:not(.exporting) #checkPage table.blk-tbl td.c-na:not(:empty) {
       background: #203764;
       color: #fff;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-bm:not(:empty)::before,
-    #checkPage:not(.pc-export) table.blk-tbl td.c-na:not(:empty)::before {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-bm:not(:empty)::before,
+    body:not(.exporting) #checkPage table.blk-tbl td.c-na:not(:empty)::before {
       color: #e2e8f0;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-obs {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-obs {
       grid-column: 1 / -1;
       width: 100% !important;
       padding: 6px 10px 10px !important;
       border-top: 1px solid #e2e8f0;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-obs input {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-obs input {
       font-size: 14px;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       background: #fff;
     }
-    #checkPage:not(.pc-export) table.blk-tbl td.c-obs input::placeholder {
+    body:not(.exporting) #checkPage table.blk-tbl td.c-obs input::placeholder {
       color: #94a3b8;
     }
-    #checkPage:not(.pc-export) .footer-grid {
+    body:not(.exporting) #checkPage .footer-grid {
       grid-template-columns: 1fr;
       margin-top: 12px;
       border-radius: 8px;
       overflow: hidden;
     }
-    #checkPage:not(.pc-export) .ft-left {
+    body:not(.exporting) #checkPage .ft-left {
       border-right: none;
       border-bottom: 1.8px solid #000;
     }
-    #checkPage:not(.pc-export) .ft-gray-hdr {
+    body:not(.exporting) #checkPage .ft-gray-hdr {
       font-size: 11px;
       padding: 6px 8px;
     }
-    #checkPage:not(.pc-export) .ft-sig-area {
+    body:not(.exporting) #checkPage .ft-sig-area {
       min-height: 90px;
     }
-    #checkPage:not(.pc-export) .sig-hint {
+    body:not(.exporting) #checkPage .sig-hint {
       font-size: 12px;
     }
-    #checkPage:not(.pc-export) .ft-right-tbl td {
+    body:not(.exporting) #checkPage .ft-right-tbl td {
       display: block;
       width: 100% !important;
       height: auto;
       border-left: none;
       border-right: none;
     }
-    #checkPage:not(.pc-export) .ft-right-tbl td.rlbl {
+    body:not(.exporting) #checkPage .ft-right-tbl td.rlbl {
       width: 100% !important;
       font-size: 11px;
       padding: 5px 8px 3px;
     }
-    #checkPage:not(.pc-export) .ft-right-tbl td input {
+    body:not(.exporting) #checkPage .ft-right-tbl td input {
       font-size: 15px;
       padding: 9px 10px;
     }
@@ -959,6 +959,7 @@
   }
   @media print {
     body { background: #fff !important; }
+    body .page-wrap { justify-content: center !important; padding: 0 !important; }
     .toolbar, .modal-backdrop, .toast, .no-print { display: none !important; }
     .page-wrap { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
     #checkPage {
@@ -979,7 +980,7 @@
   <div class="toolbar-left">
     <span>Check VL</span>
     <span class="title-full">— Minera Antucoya</span>
-    <span class="badge">v4</span>
+    <span class="badge">v5</span>
   </div>
   <div class="toolbar-actions">
     <button type="button" class="btn btn-help" id="btnHelp" title="Ayuda">?</button>
@@ -1587,10 +1588,11 @@
     return await html2canvas(page, {
       scale: 2.2,
       width: 790,
-      windowWidth: 1024,
+      windowWidth: 1200,
       backgroundColor: '#ffffff',
       useCORS: true,
       onclone: (doc) => {
+        doc.body.classList.add('exporting');
         const clonedPage = doc.getElementById('checkPage');
         if (clonedPage) {
           clonedPage.classList.add('pc-export');
@@ -1600,6 +1602,30 @@
           clonedPage.style.border = 'none';
           clonedPage.style.boxShadow = 'none';
         }
+        // Inyectar CSS de seguridad para anular por completo cualquier pseudo-elemento móvil
+        const fixStyle = doc.createElement('style');
+        fixStyle.textContent = `
+          #checkPage .area-chk::before,
+          #checkPage td.v-cat::after,
+          #checkPage td.c-bm::before,
+          #checkPage td.c-na::before {
+            content: none !important;
+            display: none !important;
+          }
+          #checkPage .area-lbl { display: flex !important; }
+          #checkPage .hdr-right-row input {
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+          }
+          #checkPage input::placeholder {
+            color: transparent !important;
+          }
+        `;
+        doc.head.appendChild(fixStyle);
+        // Quitar placeholders en el clon para que no salgan impresos en el PNG
+        doc.querySelectorAll('#checkPage input').forEach(inp => {
+          inp.removeAttribute('placeholder');
+        });
         doc.querySelectorAll('.no-print, .sig-hint').forEach(el => el.style.display = 'none');
       }
     });
