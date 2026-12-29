@@ -980,7 +980,7 @@
   <div class="toolbar-left">
     <span>Check VL</span>
     <span class="title-full">— Minera Antucoya</span>
-    <span class="badge">v6</span>
+    <span class="badge">v7</span>
   </div>
   <div class="toolbar-actions">
     <button type="button" class="btn btn-help" id="btnHelp" title="Ayuda">?</button>
@@ -1585,6 +1585,8 @@
   async function captureCanvas() {
     if (!window.html2canvas) throw new Error('html2canvas no está cargado. Revisa tu conexión.');
     const page = document.getElementById('checkPage');
+    document.body.classList.add('exporting');
+    try {
     return await html2canvas(page, {
       scale: 2.2,
       width: 790,
@@ -1679,6 +1681,9 @@
         doc.querySelectorAll('.no-print, .sig-hint').forEach(el => el.style.display = 'none');
       }
     });
+    } finally {
+      document.body.classList.remove('exporting');
+    }
   }
 
   function openModal(id) { document.getElementById(id).classList.add('open'); }
