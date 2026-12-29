@@ -1,4 +1,4 @@
-const CACHE_NAME = 'check-vl-v8';
+const CACHE_NAME = 'check-vl-v9';
 const ASSETS = [
   './',
   './index.html',

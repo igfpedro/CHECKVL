@@ -982,7 +982,7 @@
   <div class="toolbar-left">
     <span>Check VL</span>
     <span class="title-full">— Minera Antucoya</span>
-    <span class="badge">v8</span>
+    <span class="badge">v9</span>
   </div>
   <div class="toolbar-actions">
     <button type="button" class="btn btn-help" id="btnHelp" title="Ayuda">?</button>
@@ -1793,12 +1793,24 @@ ${url}`), '_blank');
     document.getElementById('btnShare').onclick = async () => {
       showToast('Preparando imagen...');
       try {
+        const patente = (state.fields.f_patente || '').trim().toUpperCase();
+        const safePatente = (patente || 'check-vl').replace(/[^a-zA-Z0-9_-]/g, '');
+        const shareTitle = patente ? `Check VL - ${patente}` : 'Check VL';
         const c = await captureCanvas();
         const blob = await new Promise(res => c.toBlob(res, 'image/png'));
-        const file = new File([blob], `Check_VL_${(state.fields.f_patente || 'check-vl').replace(/[^a-zA-Z0-9_-]/g, '')}.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: 'Check VL', files: [file] });
-        else { const a = document.createElement('a'); a.download = file.name; a.href = c.toDataURL('image/png'); a.click(); showToast('PNG descargado'); }
-      } catch (e) { showToast('No se pudo compartir: ' + e.message); }
+        const file = new File([blob], `Check_VL_${safePatente}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: shareTitle, text: shareTitle, files: [file] });
+        } else {
+          const a = document.createElement('a');
+          a.download = file.name;
+          a.href = c.toDataURL('image/png');
+          a.click();
+          showToast('PNG descargado');
+        }
+      } catch (e) {
+        showToast('No se pudo compartir: ' + e.message);
+      }
     };
     document.getElementById('btnPrint').onclick = () => { moreMenu.classList.remove('open'); window.print(); };
     document.getElementById('btnClear').onclick = () => {
